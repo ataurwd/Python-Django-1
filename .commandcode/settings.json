@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "powershell",
+      "Shell(python manage.py check)",
+      "Shell(python --version)",
+      "Shell(python -c import django; print('Django', django.get_version()))",
+      "Shell(python -c \"import rest_framework; print('DRF', rest_framework.VERSION)\")",
+      "Shell(python manage.py runserver 2>&1)",
+      "Shell(netstat:*)",
+      "Shell(findstr:*)",
+      "Shell(python -u manage.py runserver)",
+      "Shell(python manage.py migrate)",
+      "Shell(python manage.py makemigrations products)",
+      "Shell(curl -s http://127.0.0.1:8000/api/products)",
+      "Shell(curl -s -X POST http://127.0.0.1:8000/api/products -H \"Content-Type: application/json\" -d \"{\\\"name\\\": \\\"Test Product\\\", \\\"price\\\": 29.9, \\\"description\\\": \\\"A test product\\\"}\")",
+      "Shell(pip:*)",
+      "Shell(curl -s -I -X OPTIONS http://127.0.0.1:8000/api/products -H \"Origin: http://127.0.0.1:5500\" -H \"Access-Control-Request-Method: GET\")"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

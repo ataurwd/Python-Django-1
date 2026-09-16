@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test — Products</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfccb 50%, #f5f5f4 100%);
+            min-height: 100vh;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+        }
+        .glass-input {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            background: rgba(255, 255, 255, 0.55);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+            outline: none;
+        }
+        .glass-btn {
+            background: rgba(16, 185, 129, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glass-btn:hover {
+            background: rgba(16, 185, 129, 0.85);
+            box-shadow: 0 6px 24px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+        .glass-btn-green {
+            background: rgba(52, 211, 153, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 16px rgba(52, 211, 153, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glass-btn-green:hover {
+            background: rgba(52, 211, 153, 0.85);
+            box-shadow: 0 6px 24px rgba(52, 211, 153, 0.4);
+            transform: translateY(-2px);
+        }
+        .glass-table {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .glass-result {
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body class="p-8">
+    <div class="max-w-3xl mx-auto space-y-8">
+
+        <!-- Header -->
+        <div class="text-center">
+            <h1 class="text-4xl font-bold text-emerald-800 drop-shadow-sm">Product API Test</h1>
+            <p class="text-emerald-700 mt-2 opacity-80">Test your Django REST API endpoints</p>
+        </div>
+
+        <!-- POST Section -->
+        <section class="glass rounded-2xl p-6">
+            <h2 class="text-xl font-semibold text-emerald-800 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Create Product (POST)
+            </h2>
+            <form id="createForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-emerald-800 mb-1">Name</label>
+                    <input type="text" id="name" required placeholder="Enter product name"
+                        class="glass-input w-full rounded-lg px-4 py-2.5 text-emerald-900 placeholder-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-800 mb-1">Price</label>
+                    <input type="number" id="price" step="0.1" required placeholder="0.00"
+                        class="glass-input w-full rounded-lg px-4 py-2.5 text-emerald-900 placeholder-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-emerald-800 mb-1">Description</label>
+                    <textarea id="description" rows="3" placeholder="Product description..."
+                        class="glass-input w-full rounded-lg px-4 py-2.5 text-emerald-900 placeholder-emerald-400 resize-none"></textarea>
+                </div>
+                <button type="submit"
+                    class="glass-btn w-full text-white font-medium px-5 py-2.5 rounded-lg">
+                    Create Product
+                </button>
+            </form>
+            <div id="postResult" class="mt-4 hidden"></div>
+        </section>
+
+        <!-- GET Section -->
+        <section class="glass rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold text-emerald-800 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    All Products (GET)
+                </h2>
+                <button id="fetchBtn"
+                    class="glass-btn-green text-white font-medium px-5 py-2 rounded-lg text-sm">
+                    Fetch Products
+                </button>
+            </div>
+            <div id="getResult">
+                <p class="text-emerald-600 italic text-center py-8">Click "Fetch Products" to load data.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/api/products";
+
+        // POST — Create Product
+        document.getElementById("createForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const resultDiv = document.getElementById("postResult");
+            resultDiv.classList.remove("hidden");
+
+            const body = {
+                name: document.getElementById("name").value,
+                price: parseFloat(document.getElementById("price").value),
+                description: document.getElementById("description").value
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    resultDiv.innerHTML = `<div class="glass-result rounded-lg p-4"><p class="text-emerald-700 font-medium mb-2">Created successfully (status ${res.status})</p><pre class="bg-emerald-50/50 p-3 rounded-lg text-sm overflow-x-auto text-emerald-900">${JSON.stringify(data, null, 2)}</pre></div>`;
+                    document.getElementById("createForm").reset();
+                    fetchProducts();
+                } else {
+                    resultDiv.innerHTML = `<div class="glass-result rounded-lg p-4"><p class="text-red-600 font-medium mb-2">Error (status ${res.status})</p><pre class="bg-red-50/50 p-3 rounded-lg text-sm overflow-x-auto text-red-800">${JSON.stringify(data, null, 2)}</pre></div>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="glass-result rounded-lg p-4"><p class="text-red-600 font-medium">Request failed:</p><pre class="bg-red-50/50 p-3 rounded-lg text-sm text-red-800">${err.message}</pre></div>`;
+            }
+        });
+
+        // GET — Fetch Products
+        async function fetchProducts() {
+            const resultDiv = document.getElementById("getResult");
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                if (data.length === 0) {
+                    resultDiv.innerHTML = `<p class="text-emerald-600 italic text-center py-8">No products found.</p>`;
+                    return;
+                }
+                let rows = data.map(p => `
+                    <tr class="border-b border-emerald-200/30 hover:bg-white/20 transition">
+                        <td class="py-3 px-4 text-emerald-800">${p.id}</td>
+                        <td class="py-3 px-4 text-emerald-900 font-medium">${p.name}</td>
+                        <td class="py-3 px-4 text-emerald-700">$${p.price}</td>
+                        <td class="py-3 px-4 text-emerald-600">${p.description || "—"}</td>
+                    </tr>
+                `).join("");
+
+                resultDiv.innerHTML = `
+                    <div class="glass-table rounded-lg overflow-hidden">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-emerald-100/40 text-emerald-800 uppercase text-xs">
+                                    <th class="py-3 px-4 font-semibold">ID</th>
+                                    <th class="py-3 px-4 font-semibold">Name</th>
+                                    <th class="py-3 px-4 font-semibold">Price</th>
+                                    <th class="py-3 px-4 font-semibold">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="glass-result rounded-lg p-4"><p class="text-red-600 font-medium">Failed to fetch:</p><pre class="bg-red-50/50 p-3 rounded-lg text-sm text-red-800">${err.message}</pre></div>`;
+            }
+        }
+
+        document.getElementById("fetchBtn").addEventListener("click", fetchProducts);
+    </script>
+</body>
+</html>
